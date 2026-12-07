@@ -1,5 +1,5 @@
 /* Däckkoll LV – gör att appen startar och fungerar utan internet */
-const V='dackkoll-lv-v2';
+const V='dackkoll-lv-v3';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const EXT=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>Promise.all(EXT.map(u=>fetch(u,{mode:'cors'}).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{}))))).then(()=>self.skipWaiting()))});
