@@ -20,6 +20,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Source S
 .wrap{max-width:760px;margin:0 auto;padding:16px}
 h1{font:700 40px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:8px 0 14px;letter-spacing:.2px}
 h2{font:600 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 10px}
+
+.pv #setw,.pv #ntw,.pv #impxwrap{display:none!important}
+.modetabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 14px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.modetabs button{border:0;border-radius:0;background:var(--panel);color:var(--ink);padding:12px 6px;font-size:17px;font-weight:700;min-height:48px;box-shadow:none}
+.modetabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 nav{display:flex;flex-wrap:wrap;gap:4px;background:var(--line);padding:4px;border-radius:10px;margin-bottom:16px}
 nav a{flex:1 1 auto;text-align:center;white-space:nowrap;padding:9px 4px;border-radius:7px;color:var(--ink);text-decoration:none;font-weight:600}
 nav a[aria-current="page"]{background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.18)}
@@ -144,7 +149,8 @@ h3{font:600 18px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:14px 0 
 </head>
 <body>
 <div class="wrap">
-<h1>Däckkoll LV</h1><p class="note" style="margin:-6px 0 12px">Lastbilar, släp och maskiner</p>
+<div class="modetabs" role="tablist" aria-label="Fordonsslag"><button id="mt-lv" role="tab" onclick="setPV(false)">Lastbil och maskin</button><button id="mt-pv" role="tab" onclick="setPV(true)">Personbil</button></div>
+<h1 id="apph">Däckkoll LV</h1><p class="note" id="appsub" style="margin:-6px 0 12px">Lastbilar, släp och maskiner</p>
 <div id="syncbar"><span id="syncst"></span></div>
 
 <nav><a id="t-mat" href="#mat">Mät</a><a id="t-kunder" href="#kunder">Kunder</a><a id="t-rapport" href="#rapport">Rapport</a><a id="t-inst" href="#inst">Inställningar</a></nav>
@@ -170,7 +176,7 @@ h3{font:600 18px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:14px 0 
       <h2>Kund och fordon</h2>
       <div id="found" hidden></div>
       <div id="custf" class="fields">
-        <div class="full"><label for="vt">Fordonstyp</label><select id="kat" onchange="katChg()"><option value="">Välj fordonstyp</option><option value="lb">Lastbil</option><option value="bu">Buss</option><option value="sl">Släp</option><option value="hj">Hjullastare</option><option value="gr">Grävmaskin</option><option value="du">Dumper</option><option value="tr">Traktor</option><option value="ov">Övrig</option></select><select id="vt" hidden onchange="typeChg()"><option value="tl">Tung lastbil, buss</option><option value="sl">Släp</option><option value="ar">Arbetsmaskin</option></select></div>
+        <div class="full"><label for="vt">Fordonstyp</label><select id="kat" onchange="katChg()"><option value="">Välj fordonstyp</option><option value="lb">Lastbil</option><option value="bu">Buss</option><option value="sl">Släp</option><option value="hj">Hjullastare</option><option value="gr">Grävmaskin</option><option value="du">Dumper</option><option value="tr">Traktor</option><option value="ov">Övrig</option></select><select id="vt" hidden onchange="typeChg()"><option value="pb">Personbil</option><option value="tl">Tung lastbil, buss</option><option value="sl">Släp</option><option value="ar">Arbetsmaskin</option></select></div>
         <div><label for="name">Namn</label><input id="name" autocomplete="off" list="namelist" onchange="lookupName()"><datalist id="namelist"></datalist></div>
         <div><label for="contact">Kontaktperson</label><input id="contact" autocomplete="off"></div>
         <div hidden><input id="driver" type="hidden"></div>
@@ -193,7 +199,7 @@ h3{font:600 18px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:14px 0 
         <div><label for="brand">Däckfabrikat (alla däck)</label><input id="brand" autocomplete="off" list="brandlist"><datalist id="brandlist"></datalist></div>
         <div id="setw"><label for="setn">Setnamn (valfritt)</label><input id="setn" autocomplete="off" placeholder="t.ex. Set 1" list="setlist"><datalist id="setlist"></datalist></div>
         <div id="seasw"><label for="season">Däcktyp</label><select id="season" onchange="seasonChg()"><option value="s">Sommardäck</option><option value="v">Vinterdäck</option><option value="a">Året runt</option></select></div>
-        <div id="wtw" hidden><label for="wt">Typ av vinterdäck</label><select id="wt"><option value="">Välj typ</option><option value="d">Dubbat</option><option value="f">Friktion</option></select></div>
+        <div id="wtw" hidden><label for="wt">Typ av vinterdäck (valfritt)</label><select id="wt"><option value="">Välj typ</option><option value="d">Dubbat</option><option value="f">Friktion</option></select></div>
         <div><label for="odo" id="odol">Mätarställning (km)</label><input id="odo" type="number" min="0" step="1" inputmode="numeric"></div>
         <div><label for="rim">Fälg</label><select id="rim" onchange="rimChg()"><option value="">Välj fälg</option><option value="al">Aluminiumfälg</option><option value="pl">Plåtfälg</option></select></div>
         <div class="full" id="tpmsw"><label class="chk" for="tpms"><input id="tpms" type="checkbox">TPMS (däcktrycksövervakning)</label></div>
@@ -300,13 +306,24 @@ const NOTE={
   tl:'Lagkrav: minst 5 mm på alla däck 10 november till 10 april, annars 1,6 mm. Under vinterperioden blir däck under 5 mm röda (byt nu) och under 7 mm gula. Resten av året blir däck under 1,6 mm röda och under 5 mm gula, så att du ser vilka som inte klarar vintern.',
   sl:'Lagkrav: minst 1,6 mm för släp till tung lastbil eller buss, året runt. Strecket vid 3 mm är en rekommendation, inte ett lagkrav. Välj axelupplägg eller antal axlar och vilka som har dubbelmontage.',
   ar:'Arbetsmaskiner har inga fasta gränser här. Strecken visar dina egna gränser i procent av nytt däckdjup. Följ däcktillverkarens rekommendation.'};
-const KAT={lb:'Lastbil',bu:'Buss',sl:'Släp',hj:'Hjullastare',gr:'Grävmaskin',du:'Dumper',tr:'Traktor',ov:'Övrig'},KB={lb:'tl',bu:'tl',sl:'sl',hj:'ar',gr:'ar',du:'ar',tr:'ar',ov:'ar'},KDEF={hj:4,gr:4,du:6,tr:4,ov:4};
-const katOf=r=>r&&KAT[r.kat]?r.kat:(r&&r.vt==='sl'?'sl':r&&r.vt==='ar'?'ov':'lb'),KN=r=>KAT[katOf(r)];
+const KAT={lb:'Lastbil',bu:'Buss',sl:'Släp',hj:'Hjullastare',gr:'Grävmaskin',du:'Dumper',tr:'Traktor',ov:'Övrig',pb:'Personbil',lt:'Lätt lastbil'},KB={lb:'tl',bu:'tl',sl:'sl',hj:'ar',gr:'ar',du:'ar',tr:'ar',ov:'ar',pb:'pb',lt:'pb'},PVK=['pb','lt'],KDEF={hj:4,gr:4,du:6,tr:4,ov:4};
+const katOf=r=>r&&KAT[r.kat]?r.kat:(r&&r.vt==='pb'?'pb':r&&r.vt==='sl'?'sl':r&&r.vt==='ar'?'ov':'lb'),KN=r=>KAT[katOf(r)];
+const isPV=r=>PVK.includes(katOf(r));
+let PV=false;
+const inMode=r=>PV?isPV(r):!isPV(r);
+const modeK=()=>Object.keys(KAT).filter(k=>PV===PVK.includes(k));
+function katOptsFill(){const o=modeK().map(k=>`<option value="${k}">${KAT[k]}</option>`).join('');const kv=$('kat').value,fv=$('ft').value;
+  $('kat').innerHTML='<option value="">Välj fordonstyp</option>'+o;$('kat').value=modeK().includes(kv)?kv:'';$('ft').innerHTML='<option value="">Alla fordonstyper</option>'+o;$('ft').value=modeK().includes(fv)?fv:''}
+function setPV(on,quiet){PV=!!on;cfg.mode=PV?'pv':'lv';try{localStorage.setItem(KEY+'-cfg',JSON.stringify(cfg))}catch(e){}
+  $('mt-lv').setAttribute('aria-selected',String(!PV));$('mt-pv').setAttribute('aria-selected',String(PV));
+  $('apph').textContent=PV?'Däckkoll PV':'Däckkoll LV';$('appsub').textContent=PV?'Personbilar och lätta lastbilar':'Lastbilar, släp och maskiner';
+  document.body.classList.toggle('pv',PV);katOptsFill();
+  if(quiet)return;editId=null;try{$('editbar').hidden=true;resetForm()}catch(e){}$('reg').value='';lastReg='';$('kat').value=PV?'pb':'lb';katChg();goStep(1);openK.clear();try{render()}catch(e){}}
 function katChg(){const k=$('kat').value;if(!k)return;$('vt').value=KB[k];typeChg()}
 let recs=[],cfg={bp:20,wp:40};
 try{recs=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){recs=[]}
 recs.forEach(r=>{if(r.reg)r.reg=normReg(r.reg)});
-recs.forEach(r=>{if(r.dim)r.dim=normDim(r.dim);if(r.axd)r.axd=r.axd.map(normDim);if(r.season!=='x'){r.season='x';r.wt='';r.setn=''}if(r.wt==='o')r.wt='f'});
+recs.forEach(r=>{if(r.dim)r.dim=normDim(r.dim);if(r.axd)r.axd=r.axd.map(normDim);if(r.season!=='x'&&r.vt!=='pb'&&!PVK.includes(r.kat)){r.season='x';r.wt='';r.setn=''}if(r.wt==='o')r.wt='f'});
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY+'-cfg')||'{}'))}catch(e){}
 function persist(){saveLocal();fillNames();trackChanges();flush()}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(recs))}catch(e){}}
@@ -416,7 +433,7 @@ function prefill(r){
 }
 function lookupReg(pre){
   $('reg').value=normReg($('reg').value);const reg=$('reg').value.trim().toUpperCase(),m=$('scanmsg');if(reg.length<2)return;
-  const l=recs.filter(r=>(r.reg||'').trim().toUpperCase()===reg).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const l=recs.filter(inMode).filter(r=>(r.reg||'').trim().toUpperCase()===reg).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
   if(!l.length){if(pre)m.textContent=pre;return}
   prefill(l[0]);m.textContent=(pre||'')+(l[0].prep?'Fordonet är förberett ('+l[0].date+'). Uppgifterna är ifyllda.':'Hittade tidigare mätning från '+l[0].date+'. Uppgifterna är ifyllda. Lägsta då var '+fmt(mn(l[0].d))+'.');
 }
@@ -622,7 +639,7 @@ function resetForm(){tcMode=false;$('tcbar').hidden=true;$('date').value=todayS(
 function editCust(){$('custf').hidden=false;$('found').hidden=true}
 function step2UI(){
   const reg=$('reg').value.trim().toUpperCase(),f=$('found'),c=$('custf');
-  const l=recs.filter(r=>(r.reg||'').trim().toUpperCase()===reg).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const l=recs.filter(inMode).filter(r=>(r.reg||'').trim().toUpperCase()===reg).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
   if(l.length){
     const kv=[['Fordonstyp',KAT[$('kat').value]],['Namn',$('name').value],['Kontaktperson',$('contact').value],['Fordon',$('veh').value],['Telefon',$('phone').value],['E-post',$('email').value]].filter(a=>a[1]);
     f.hidden=false;c.hidden=true;
@@ -635,11 +652,10 @@ function nextStep(){
     const reg=normReg($('reg').value);
     if(!reg){$('err').textContent='Fyll i registreringsnummer eller maskin-ID.';return}
     $('reg').value=reg;
-    if(reg!==lastReg){if(!editId){const kp=prepKeep;resetForm();lookupReg();if(!recs.some(r=>rk(r.reg)===rk(reg)))$('kat').value='';if(kp&&!recs.some(r=>rk(r.reg)===rk(reg))){$('name').value=kp.name||'';$('phone').value=kp.phone||'';$('email').value=kp.email||'';$('contact').value=kp.contact||''}}lastReg=reg}
+    if(reg!==lastReg){if(!editId){const kp=prepKeep;resetForm();lookupReg();if(!recs.filter(inMode).some(r=>rk(r.reg)===rk(reg)))$('kat').value=PV?'pb':'';if(kp&&!recs.some(r=>rk(r.reg)===rk(reg))){$('name').value=kp.name||'';$('phone').value=kp.phone||'';$('email').value=kp.email||'';$('contact').value=kp.contact||''}}lastReg=reg}
     step2UI();goStep($('found').hidden?2:3);return}
   if(cur===2&&!$('kat').value){$('err').textContent='Välj fordonstyp.';return}
   if(cur===4){saveRec();return}
-  if(cur===3&&$('season').value==='v'&&!noSeason()&&!$('wt').value){$('err').textContent='Välj om vinterdäcken är dubbade eller friktion.';return}
   if(cur===3){const gb=$('brand').value.trim();if(gb)bIn().forEach(e=>{if(!e.value)e.value=gb})}
   goStep(cur+1);if(cur===4)upd();
 }
@@ -724,7 +740,7 @@ async function bleConnect(){
     m.textContent=n?'Ansluten. Tryck på mätstickans knapp för att testa, eller tryck Starta sekvens.':'Ansluten, men jag hittade ingen datakanal. Skriv till mig vilken modell det är så anpassar jag det.';
   }catch(e){
     m.textContent=e&&e.name==='NotFoundError'?'Ingen mätsticka valdes.':e&&e.name==='SecurityError'?'Sidan får inte använda Bluetooth här. Prova att öppna länken direkt i Chrome.':'Kunde inte ansluta ('+((e&&e.name)||'fel')+').'}}
-const noSeason=()=>true;
+const noSeason=()=>$('vt').value!=='pb';
 const curSeason=()=>noSeason()?'x':$('season').value;
 const bIn=()=>[...document.querySelectorAll('#wheels input[data-b]')];
 const clrBr=()=>bIn().forEach(e=>e.value='');
@@ -739,7 +755,7 @@ function wtShow(){const v=$('season').value==='v'&&!noSeason();$('wtw').hidden=!
 const rk=q=>(q||'').trim().toUpperCase();
 function rimChg(){const lo=$('rim').value==='lo';$('tpmsw').hidden=lo;if(lo)$('tpms').checked=false}
 function evChg(){}
-function showHeavy(){const h=heavy();{const b=$('axwb');if(b)b.hidden=!WK.includes($('kat').value)}try{brAuto(false)}catch(e){}$('prew').hidden=!h;preOpts();$('ntw').hidden=h;$('axw').hidden=!h;$('axd').hidden=!h;$('dimw').hidden=h;$('seasw').hidden=noSeason();$('setw').hidden=noSeason();$('evw').hidden=true;evChg();seasonOpts();$('odol').textContent='Mätarställning ('+($('vt').value==='ar'?'timmar':'km')+')'}
+function showHeavy(){const h=heavy();{const b=$('axwb');if(b)b.hidden=!WK.includes($('kat').value)}try{brAuto(false)}catch(e){}$('prew').hidden=!h;preOpts();$('ntw').hidden=h;$('axw').hidden=!h;$('axd').hidden=!h;$('dimw').hidden=h;$('seasw').hidden=noSeason();$('setw').hidden=true;$('evw').hidden=true;evChg();seasonOpts();$('odol').textContent='Mätarställning ('+($('vt').value==='ar'?'timmar':'km')+')'}
 function typeChg(){const t=$('vt').value;$('nt').value=DEF[t];$('arx').hidden=t!=='ar';$('rule').textContent=NOTE[t];showHeavy();if(heavy())preApply(KPRE[$('kat').value][0]);else buildW()}
 const PRE={'2d':{t:'2 axlar, dubbelmontage bak',ax:[0,1]},'2e':{t:'2 axlar, enkelmontage',ax:[0,0]},'3b':{t:'3 axlar, boggi med dubbelmontage bak',ax:[0,1,1]},'3s':{t:'3 axlar, dubbelmontage drivaxel, enkel stödaxel',ax:[0,1,0]},'3f':{t:'3 axlar, två framaxlar, dubbelmontage bak',ax:[0,0,1]},'4b':{t:'4 axlar, två framaxlar och boggi',ax:[0,0,1,1]},'3t':{t:'3 axlar, enkelmontage',ax:[0,0,0]},'1e':{t:'1 axel, enkelmontage',ax:[0]},'4d':{t:'4 axlar, dubbelmontage på alla',ax:[1,1,1,1]}};
 const KPRE={lb:['2d','3b','3s','3f','4b'],bu:['2d','3s'],sl:['3t','2e','1e','2d','3b','4d'],hj:['2e'],gr:['2d','2e'],du:['3t','2e'],tr:['2e'],ov:['2e','2d','3t']};
@@ -789,7 +805,7 @@ function delCar(ids,b){
   if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Bekräfta: radera fordonet och alla '+ids.length+' mätningar';return}
   const S=new Set(ids);recs=recs.filter(r=>!S.has(r.id));persist();renderList();toast('Fordonet och dess mätningar är raderade')}
 function del(id,b){if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Bekräfta borttagning';return}recs=recs.filter(r=>r.id!==id);persist();renderList();toast('Mätningen borttagen')}
-function groups(){const m={},V={},VK={};recs.forEach(r=>{const vk=(r.reg||'').trim().toUpperCase()||(r.name||'').trim().toLowerCase(),k=vk+'|'+(r.season||'s')+'|'+(r.setn||'').trim().toLowerCase();VK[k]=vk;(m[k]=m[k]||[]).push(r);(V[vk]=V[vk]||[]).push(r)});
+function groups(){const m={},V={},VK={};recs.filter(inMode).forEach(r=>{const vk=(r.reg||'').trim().toUpperCase()||(r.name||'').trim().toLowerCase(),k=vk+'|'+(r.season||'s')+'|'+(r.setn||'').trim().toLowerCase();VK[k]=vk;(m[k]=m[k]||[]).push(r);(V[vk]=V[vk]||[]).push(r)});
   return Object.entries(m).map(([k,l])=>{l.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);const last=l[0],p=prof(Object.assign({},last,{date:new Date().toLocaleDateString('sv-SE')}));return{l,last,p,min:mn(last.d),veh:V[VK[k]]}})}
 const sOf=x=>winterLack(x.last,todayS())?{c:'bad',t:'Saknar vinterdäck'}:st(x.min,x.p);
 const card=x=>{const r=x.last,s=sOf(x);return `<details class="card"><summary><div class="row"><div><b class="nm">${esc(r.name||'Namnlös')}</b><span class="sub">${esc(r.reg)}</span><span class="sub">${stName(r)}</span><span class="sub">${esc(r.veh)}</span><span class="sub">${esc(r.brand)}</span></div><span class="pill ${s.c}">${s.t}</span></div>${gauge(x.min,x.p)}<span class="sub blk">${KN(r)}, ${r.ax?r.ax.length+' axlar, ':''}${r.d.length} däck. ${r.prep?'Förberedd '+esc(r.date)+', inte mätt än':'Lägsta '+fmt(x.min)+', mätt '+esc(r.date)+(r.plats?' i '+esc(r.plats):'')}${r.p3&&r.p3.some(unev)?`<br><span class="unev">Ojämnt slitage: ${esc(labelsOf(r).filter((_,i)=>unev(r.p3[i])).join(', '))}</span>`:''}${winterLack(r,todayS())?'<br><span class="unev">Saknar vinterdäck: '+esc(wTxt(r))+'</span>':''}</span></summary><div class="hist">${axleSVG(r.vt||'pb',r.ax||null,r.d,x.p,false,r.cf,r.nw,r.p3?r.p3.map(unev):null)}${wearSum(x)}${r.email?`<div class="h"><span>E-post ${esc(r.email)}</span><span><a class="ghost" style="display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Däckkontroll '+(r.reg||''))}&body=${encodeURIComponent(smsText(x))}">Skicka e-post</a></span></div>`:''}${r.phone?`<div class="h"><span>Telefon ${esc(r.phone)}</span><span><a class="ghost" style="display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none" href="tel:${esc(r.phone.replace(/[^+\d]/g,''))}">Ring</a> <a class="ghost" style="display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none" href="sms:${esc(r.phone.replace(/[^+\d]/g,''))}?body=${encodeURIComponent(smsText(x))}">SMS</a></span></div>`:''}${x.l.map(h=>`<div class="h"><span>${esc(h.date)}${h.chg?' · däckbyte':''}${h.plats?' · '+esc(h.plats):''}${h.note?' · '+esc(h.note):''}, ${h.odo!=null?h.odo.toLocaleString('sv-SE')+(h.vt==='ar'?' tim, ':' km, '):''}${stName(h)}${h.ev==='on'&&isCopy(h)?' (monterades, ej mätt)':''} ${esc(h.axd&&h.axd.some(Boolean)?h.axd.map((v,i)=>'A'+(i+1)+' '+v).join(', '):h.dim)}</span><span>${h.d.map((v,k)=>fmt(v)+(h.cf&&h.cf[k]?' (från '+h.cf[k]+')':'')+(h.nw&&h.nw[k]?' (nytt)':'')).join(' / ')}</span><button class="ghost" onclick="openOld(${h.id})">Öppna</button><button class="ghost" onclick="editRec(${h.id})">Redigera</button><button class="ghost" onclick="del(${h.id},this)">Ta bort</button></div>`).join('')}<div style="padding-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="again(${r.id})">Mät igen</button>${r.prep?'':`<button class="ghost" onclick="tireChange(${r.id})">Registrera däckbyte</button>`}<button class="ghost" onclick="editRec(${r.id},2)">${r.prep?'Ändra uppgifter':'Ändra kund och fordon'}</button><button class="ghost" onclick="openOld(${r.id})">Rapport</button><button class="ghost" onclick="delCar([${(x.veh||x.l).map(q=>q.id)}],this)">Radera fordon</button></div></div></details>`};
@@ -856,20 +872,21 @@ function sortSheets(k){buildRims();const today=new Date().toLocaleDateString('sv
   const wint=r=>{if(!r.axw)return {v:'',s:7};const n=r.axw.map((v,i)=>v===false?i+1:null).filter(Boolean);return {v:n.length?'Nej axel '+n.join('+'):r.axw.every(v=>v===true)?'Ja':r.axw.every(v=>v==null)?'':'Delvis kontrollerat',s:n.length?8:7}};
   const block=(kt,LL,start,title,legend)=>{
     const L=LL.sort((a,b)=>(a.last.plats||'').localeCompare(b.last.plats||'','sv')||(a.last.reg||'').localeCompare(b.last.reg||'','sv',{numeric:true}));
-    const truck=kt==='lb'||kt==='bu',mach=KB[kt]==='ar';let pos,R;
+    const truck=kt==='lb'||kt==='bu',mach=KB[kt]==='ar';let pos,R,pvc=false;const PVN={'A1 V':'VF','A1 H':'HF','A2 V':'VB','A2 H':'HB'};
     if(truck){pos=SCOL;R=L.map(x=>{const s=sortRow(x.last,x.p);return {x,cells:s.cells,dims:[s.dims.F,s.dims.D,s.dims.L],cnt:s.cnt}})}
     else{const axOf=r=>r.ax&&r.ax.length?r.ax:Array.from({length:Math.ceil(r.d.length/2)},()=>false),nA=Math.max(...L.map(x=>axOf(x.last).length)),dual=Array.from({length:nA},(_,a)=>L.some(x=>axOf(x.last)[a]));
-      pos=[];for(let a=0;a<nA;a++)pos.push(...(dual[a]?['VY','VI','HI','HY']:['V','H']).map(t=>'A'+(a+1)+' '+t));
+      pos=[];for(let a=0;a<nA;a++)pos.push(...(dual[a]?['VY','VI','HI','HY']:['V','H']).map(t=>'A'+(a+1)+' '+t));pvc=PVK.includes(kt)&&nA===2&&!dual.some(Boolean);
       R=L.map(x=>{const r=x.last,ax=axOf(r),W=wheelsOf(r.vt||'pb',r.ax&&r.ax.length?r.ax:null,r.d.length),V={},cnt={};
         W.forEach((w,i)=>{const a=w.one?w.a:w.a,t=ax[a]?(w.s===-2?'VY':w.s===-1?'VI':w.s===1?'HI':'HY'):(w.s<0?(dual[a]?'VY':'V'):(dual[a]?'HY':'H')),key='A'+(a+1)+' '+t;(V[key]=V[key]||[]).push(r.d[i]);
           const dm=dimFix((r.axd||[])[a]||r.dim||'');if(r.d[i]!=null){const c=st(r.d[i],x.p).c;if(c==='bad'||c==='warn'){const kk=(kt==='sl'?'S':'A')+'|'+(dm||'Okänd dimension');cnt[kk]=(cnt[kk]||0)+1}}});
         const dims=[...new Set((r.axd&&r.axd.some(Boolean)?r.axd:[r.dim]).map(dimFix).filter(Boolean))];
         return {x,cells:pos.map(c=>V[c]?cellOf(V[c],x.p):{v:'',s:7}),dims:[dims.join(' / ')],cnt}})}
-    const dimH=truck?['DIM FRAM','DIM DRIV','DIM LÖP']:['DIMENSION'];
-    const exH=truck?['MÄTARST. (km)','FÄLG','TPMS','ANTECKNING']:mach?['TIMMAR','NYTT DJUP (mm)','BYT NU UNDER (mm)','BYT SNART UNDER (mm)','FÄLG','ANTECKNING']:['MÄTARST. (km)','FÄLG','TPMS','ANTECKNING'];
-    const ex=r=>truck||!mach?[{v:r.odo!=null?r.odo:'',s:7},{v:RIM[r.rim]||'',s:7},{v:r.tpms?'Ja':'',s:7},{v:r.note||'',s:7}]
+    const pvk=PVK.includes(kt),dimH=truck?['DIM FRAM','DIM DRIV','DIM LÖP']:['DIMENSION'];
+    const exH=pvk?['DÄCKTYP','MÄTARST. (km)','FÄLG','TPMS','ANTECKNING']:truck?['MÄTARST. (km)','FÄLG','TPMS','ANTECKNING']:mach?['TIMMAR','NYTT DJUP (mm)','BYT NU UNDER (mm)','BYT SNART UNDER (mm)','FÄLG','ANTECKNING']:['MÄTARST. (km)','FÄLG','TPMS','ANTECKNING'];
+    const ex=r=>pvk?[{v:SEAS[r.season]||'',s:7},{v:r.odo!=null?r.odo:'',s:7},{v:RIM[r.rim]||'',s:7},{v:r.tpms?'Ja':'',s:7},{v:r.note||'',s:7}]:truck||!mach?[{v:r.odo!=null?r.odo:'',s:7},{v:RIM[r.rim]||'',s:7},{v:r.tpms?'Ja':'',s:7},{v:r.note||'',s:7}]
       :[{v:r.odo!=null?r.odo:'',s:7},{v:r.nd||'',s:7},{v:Math.round(prof(r).bad*10)/10||'',s:7},{v:Math.round(prof(r).warn*10)/10||'',s:7},{v:RIM[r.rim]||'',s:7},{v:r.note||'',s:7}];
-    const head=['Reg nr','Kund','Ort','Fabrikat','Datum',...pos,...dimH,...exH],c0=head.length+1;
+    const posH=pvc?pos.map(c=>PVN[c]||c):pos;
+    const head=['Reg nr','Kund','Ort','Fabrikat','Datum',...posH,...dimH,...exH],c0=head.length+1;
     const keys=[...new Set(R.flatMap(o=>Object.keys(o.cnt)))].sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0])||a.localeCompare(b,'sv')),last=c0+Math.max(keys.length,1)-1;
     const r1=legend?[{v:title,s:2},null,{v:'röd är inte okej byt nu',s:3},{v:'',s:3},{v:'',s:3},{v:'byte snart',s:4},{v:'',s:4},{v:'',s:4},{v:'grön är okej',s:5},{v:'',s:5},{v:'',s:5},null,{v:'Export '+today,s:17}]:[{v:title,s:2}];
     while(r1.length<c0)r1.push(null);let pg='';keys.forEach(kk=>{const g=kk[0];r1.push(g!==pg?{v:GL[g],s:12}:{v:'',s:12});pg=g});
@@ -888,7 +905,7 @@ function sortSheets(k){buildRims();const today=new Date().toLocaleDateString('sv
       out.push({name:sn(c+t),rows:bl.rows,freeze:2,filter:`A2:${col(bl.nh-1)}${bl.rows.length}`,widths:bl.widths})})});
   return out}
 const kNorm=v=>(v||'').trim().toLowerCase()||'utan namn',ofK=k=>r=>!k||kNorm(r.name)===kNorm(k);
-function xlsxData(k){buildRims();const R=v=>v==null?'':Math.round(v*10)/10,byD=recs.filter(ofK(k)).filter(r=>!r.prep).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+function xlsxData(k){buildRims();const R=v=>v==null?'':Math.round(v*10)/10,byD=recs.filter(inMode).filter(ofK(k)).filter(r=>!r.prep).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
   const M=[['Datum','Mätplats / ort','Kund','Kontaktperson','Telefon','E-post','Regnr / ID','Fordon','Fordonstyp','Mätarställning','Enhet','Fabrikat','Dimension','Antal däck','Lägsta djup (mm)','Status vid mätning','Byt nu under (mm)','Byt snart under (mm)','Ojämnt slitage','Anteckning']];
   const D=[['Datum','Mätplats / ort','Regnr / ID','Kund','Fordonstyp','Däck','Axel','Djup (mm)','Inner (mm)','Mitt (mm)','Ytter (mm)','Ojämnt slitage','Tryck (bar)','Rek. tryck (bar)','Tryck avviker','DOT','Utförande','Fabrikat','Dimension','Nytt däck','Status vid mätning']];
   byD.forEach(r=>{const p=prof(r),m=mn(r.d),L=labelsOf(r),ar=(r.vt||'pb')==='ar',W=wheelsOf(r.vt||'pb',r.ax||null,r.d.length);
@@ -999,7 +1016,7 @@ function importData(inp){const f=inp.files&&inp.files[0],m=$('bkmsg');if(!f)retu
   rd.onload=()=>{try{const j=JSON.parse(rd.result);if(!j||!Array.isArray(j.recs))throw 0;const ids=new Set(recs.map(r=>r.id));let n=0;j.recs.forEach(r=>{if(r&&r.id!=null&&Array.isArray(r.d)&&r.vt&&r.vt!=='pb'&&!ids.has(r.id)){if(r.reg)r.reg=normReg(r.reg);recs.push(r);ids.add(r.id);n++}});persist();renderList();renderTools();$('bkmsg').textContent=n+' nya mätningar lades till. Personbilar och mätningar som redan fanns hoppades över.'}catch(e){$('bkmsg').textContent='Filen är ingen giltig Däckkoll-backup.'}inp.value=''};
   rd.onerror=()=>{m.textContent='Filen kunde inte läsas.'};rd.readAsText(f)}
 function dueList(){const mo=cfg.int||3,lim=new Date();lim.setMonth(lim.getMonth()-mo);const ls=lim.toLocaleDateString('sv-SE'),V={};
-  recs.forEach(r=>{const k=rk(r.reg)||(r.name||'').trim().toLowerCase();if(!k)return;if(!V[k]||r.date>V[k].date||(r.date===V[k].date&&r.id>V[k].id))V[k]=r});
+  recs.filter(inMode).forEach(r=>{const k=rk(r.reg)||(r.name||'').trim().toLowerCase();if(!k)return;if(!V[k]||r.date>V[k].date||(r.date===V[k].date&&r.id>V[k].id))V[k]=r});
   return Object.values(V).filter(r=>r.date<ls).sort((a,b)=>(a.name||'').localeCompare(b.name||'','sv')||a.date.localeCompare(b.date))}
 function setInt(v){cfg.int=+v||3;try{localStorage.setItem(KEY+'-cfg',JSON.stringify(cfg))}catch(e){}renderList()}
 function dueGo(reg){editId=null;$('editbar').hidden=true;location.hash='#mat';$('reg').value=reg;lastReg='';goStep(1);nextStep()}
@@ -1178,7 +1195,7 @@ async function scanPlate(inp,rid,mid,cb){rid=rid||'reg';
 }
 if(!navigator.bluetooth){$('bconn').hidden=true;const bm=$('bmsg');bm.textContent='Den här webbläsaren stöder inte Bluetooth. Använd Starta sekvens om stickan skriver in värdet som ett tangentbord, annars skriver du värdena för hand. Ordning: vänster sida framifrån och bakåt, sedan höger sida bakifrån och framåt. Med tre mätpunkter tas inner, mitt och ytter på varje däck.'}
 noteUpd();$('bp').value=cfg.bp;$('wp').value=cfg.wp;$('p3t').checked=!!cfg.p3;$('plats').value=cfg.plats||'';$('xt').checked=!!cfg.xt;
-$('date').value=new Date().toLocaleDateString('sv-SE');$('kat').value='lb';katChg();fillNames();drawSteps();applyMode();render();initSync();
+$('date').value=new Date().toLocaleDateString('sv-SE');setPV(cfg.mode==='pv',true);$('kat').value=PV?'pb':'lb';katChg();fillNames();drawSteps();applyMode();render();initSync();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('En ny version finns. Stäng och öppna appen för att använda den.')})})}).catch(()=>{})}
 </script>
 </body>
